@@ -47,3 +47,87 @@ CONSTRAINT fk_usuario_rol FOREIGN KEY (id_rol) REFERENCES tab_rol (id_rol),
 CONSTRAINT fk_usuario_dpto FOREIGN KEY (id_dpto) REFERENCES tab_dpto (id_dpto),
 CONSTRAINT ck_usuario_estado CHECK (estado IN ('ACTIVO', 'INACTIVO','BLOQUEADO'))
 );
+
+--INVENTARIO DE ACTIVOS TECNOLOGICOS
+
+
+--CATEGORIA DE ACTIVOS
+CREATE TABLE tab_cat_activos(
+id_cat						INT					GENERATED ALWAYS AS IDENTITY,
+nombre						VARCHAR(30)			NOT NULL,
+descripcion 				VARCHAR(100)		NOT NULL,
+estado						BOOLEAN				NOT NULL DEFAULT TRUE,
+CONSTRAINT pk_cat_activo PRIMARY KEY (id_cat),
+CONSTRAINT uq_cat_activo_nombre UNIQUE (nombre)  
+);
+
+
+--UBICACION
+CREATE TABLE tab_ubicacion(
+id_ubicacion				INT					GENERATED ALWAYS AS IDENTITY,
+nombre						VARCHAR(40)			NOT NULL,
+descripcion					VARCHAR(100),
+edificio					VARCHAR(30),
+piso						VARCHAR(10),
+area						VARCHAR(20),
+estado 						BOOLEAN				NOT NULL DEFAULT TRUE,
+CONSTRAINT pk_ubicacion PRIMARY KEY (id_ubicacion)
+);
+
+--PROVEEDORES
+CREATE TABLE tab_proveedor(
+id_proveedor				INT					GENERATED ALWAYS AS IDENTITY,
+nombre						VARCHAR(30)			NOT NULL,
+nit							VARCHAR(15)			NOT NULL,
+telefono					DECIMAL(10,0)		NOT NULL,
+correo						VARCHAR(100)		NOT NULL,
+direccion					VARCHAR(30)			NOT NULL,
+estado						BOOLEAN				NOT NULL DEFAULT TRUE,
+CONSTRAINT pk_proveedor PRIMARY KEY (id_proveedor),
+CONSTRAINT uq_proveedor_nit UNIQUE (nit)
+);
+
+
+--ACTIVOS TECNOLOGICOS
+CREATE TABLE tab_activo_tecnologico(
+id_activo					INT					GENERATED ALWAYS AS IDENTITY,
+id_cat						INT					NOT NULL,
+id_ubicacion				INT					NOT NULL,
+id_proveedor				INT					NOT NULL,
+codigo_inventario			VARCHAR(15)			NOT NULL,
+nombre						VARCHAR(50)			NOT NULL,
+marca						VARCHAR(20)			NOT NULL,
+modelo						VARCHAR(15)			NOT NULL,
+numero_serie				VARCHAR(30)			NOT NULL,
+fecha_adquisicion			DATE,
+fecha_fin_garantia			DATE,
+estado						VARCHAR(10)			NOT NULL DEFAULT 'ACTIVO',
+descripcion					VARCHAR(80),
+fecha_registro 				TIMESTAMPTZ 		NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT pk_activo_tecnologico PRIMARY KEY (id_activo),
+CONSTRAINT uq_activo_codigo_inventario UNIQUE (codigo_inventario),
+CONSTRAINT fk_activo_categoria FOREIGN KEY (id_cat) REFERENCES tab_cat_activos(id_cat),
+CONSTRAINT fk_activo_ubicacion FOREIGN KEY (id_ubicacion) REFERENCES tab_ubicacion (id_ubicacion),
+CONSTRAINT fk_activo_proveedor FOREIGN KEY (id_proveedor) REFERENCES tab_proveedor (id_proveedor),
+CONSTRAINT ck_activo_estado CHECK (estado IN ('ACTIVO', 'INACTIVO', 'EN_MANTENIMIENTO', 'DADO_DE_BAJA', 'PERDIDO')),
+CONSTRAINT ck_activo_fechas CHECK (fecha_fin_garantia IS NULL OR fecha_adquisicion IS NULL OR fecha_fin_garantia >= fecha_adquisicion)
+);
+
+
+--HISTORIAL DE ASIGNACION DE ACTIVOS
+CREATE TABLE tab_asignacion_activo(
+id_asignacion 				INT					GENERATED ALWAYS AS IDENTITY,
+id_activo					INT					NOT NULL,
+id_usuario					INT					NOT NULL,
+fecha_asignacion			TIMESTAMPTZ			NOT NULL DEFAULT CURRENT_TIMESTAMP,
+fecha_devolucion			TIMESTAMPTZ,
+observaciones				VARCHAR (60),
+CONSTRAINT pk_asignacion_activo PRIMARY KEY (id_asignacion),
+CONSTRAINT fk_asignacion_activo FOREIGN KEY (id_activo) REFERENCES tab_activo_tecnologico (id_activo),
+CONSTRAINT fk_asignacion_usuario FOREIGN KEY (id_usuario) REFERENCES tab_usuario (id_usuario),
+CONSTRAINT ck_asignacion_fechas CHECK (fecha_devolucion IS NULL OR fecha_devolucion >=fecha_asignacion)
+);
+
+
+--Esto evita que un activo tenga dos asignaciones al mismo tiempo
+CREATE UNIQUE INDEX uq_asignacion_activo_vigente ON tab_asignacion_activo (id_activo) WHERE fecha_devolucion IS NULL;
