@@ -1,0 +1,47 @@
+-- ROL
+INSERT INTO tab_rol (nombre, descripcion) VALUES
+('ADMINISTRADOR', 'Acceso total al sistema y gestión de usuarios'),
+('TECNICO',       'Gestiona activos, mantenimientos y asignaciones'),
+('USUARIO',       'Consulta los activos que tiene asignados');
+
+-- DEPARTAMENTO
+INSERT INTO tab_dpto (nombre, descripcion) VALUES
+('Tecnología',        'Soporte, infraestructura y desarrollo de sistemas'),
+('Recursos Humanos',  'Gestión del talento humano y nómina'),
+('Contabilidad',      'Registros contables, pagos y facturación');
+
+-- USUARIO
+INSERT INTO tab_usuario (id_rol, id_dpto, nombre, apellido, correo, nombre_usuario, password_hash, telefono, estado, fecha_ultimo_acceso) VALUES
+(1, 1, 'Carlos', 'Ramírez',  'carlos.ramirez@qbit.com',  'cramirez',  '$2b$12$Kx9vQ1mZ3pL7tR2nW8yA5uO4cE6fH0jB1dG3sV5xN7qM9kT2rY4wC', '3001234567', 'ACTIVO',   '2026-11-27 08:15:00-05'),
+(2, 1, 'Laura',  'Gómez',    'laura.gomez@qbit.com',     'lgomez',    '$2b$12$Pq3wE5rT7yU9iO1pA3sD5uF7gH9jK1lZ3xC5vB7nM9qW1eR3tY5uI', '3109876543', 'ACTIVO',   '2026-11-26 14:40:00-05'),
+(3, 2, 'Andrés', 'Martínez', 'andres.martinez@qbit.com', 'amartinez', '$2b$12$Zx1cV3bN5mA7sD9fG1hJ3uK5lQ7wE9rT1yU3iO5pA7sD9fG1hJ3k', '3205551234', 'INACTIVO', NULL);
+
+-- CATEGORÍA DE ACTIVOS
+INSERT INTO tab_cat_activos (nombre, descripcion) VALUES
+('Computadores portátiles', 'Equipos portátiles asignados a colaboradores'),
+('Monitores',               'Pantallas externas para estaciones de trabajo'),
+('Impresoras',              'Impresoras láser y multifuncionales de red');
+
+-- UBICACIÓN
+INSERT INTO tab_ubicacion (nombre, descripcion, edificio, piso, area) VALUES
+('Oficina de TI',   'Puestos del equipo de tecnología', 'Edificio A', '2', 'Tecnología'),
+('Sala de juntas',  'Sala principal de reuniones',      'Edificio A', '3', 'Gerencia'),
+('Bodega central',  'Almacenamiento de equipos',        'Edificio B', '1', 'Logística');
+
+-- PROVEEDOR
+INSERT INTO tab_proveedor (nombre, nit, telefono, correo, direccion) VALUES
+('TecnoSoluciones S.A.S.',     '900123456-7', '6017451234', 'ventas@tecnosoluciones.com', 'Calle 100 # 15-20, Bogotá'),
+('Distribuidora Digital Ltda', '830987654-1', '6044448899', 'contacto@distdigital.com',   'Carrera 43A # 1-50, Medellín'),
+('CompuRed Colombia',          '901456789-3', '6023339876', 'info@compured.com.co',       'Avenida 6N # 25-10, Cali');
+
+-- ACTIVO TECNOLÓGICO
+INSERT INTO tab_activo_tecnologico (id_cat, id_ubicacion, id_proveedor, codigo_inventario, nombre, marca, modelo, numero_serie, fecha_adquisicion, fecha_fin_garantia, estado, descripcion) VALUES
+(1, 1, 1, 'QB-LAP-001', 'Portátil Dell Latitude 5440',     'Dell', 'Latitude 5440', 'DL5440-8XK2M93',  '2025-02-10', '2028-02-10', 'ACTIVO',           'Core i7, 16 GB RAM, SSD 512 GB'),
+(2, 2, 2, 'QB-MON-001', 'Monitor LG 24 pulgadas Full HD',  'LG',   '24MK430H',      'LG24MK-509TPQ7R', '2025-03-01', '2027-03-01', 'ACTIVO',           'Monitor IPS 1920x1080, HDMI y VGA'),
+(3, 3, 3, 'QB-IMP-001', 'Impresora HP LaserJet Pro M404dn','HP',   'M404dn',        'HPM404-VNB3K29J', '2024-11-15', '2026-11-15', 'EN_MANTENIMIENTO', 'Impresora láser monocromática de red');
+
+-- ASIGNACIÓN DE ACTIVOS
+INSERT INTO tab_asignacion_activo (id_activo, id_usuario, fecha_asignacion, fecha_devolucion, observaciones) VALUES
+(1, 2, '2025-02-15 09:00:00-05', NULL,                     'Asignado como equipo de trabajo principal'),
+(2, 3, '2025-03-05 10:30:00-05', '2025-09-15 17:00:00-05', 'Devuelto por retiro del colaborador'),
+(3, 1, '2025-04-05 08:00:00-05', '2025-11-20 16:00:00-05', 'Devuelta para mantenimiento preventivo');
